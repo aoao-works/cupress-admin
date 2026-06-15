@@ -1,0 +1,1084 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>中央大学新聞 記事管理</title>
+  <style>
+    :root {
+      --accent: #7a1f1f;
+      --ink: #1f1f1f;
+      --muted: #6b6b6b;
+      --line: #e3e1db;
+      --bg: #f6f5f2;
+      --card: #fff;
+      --green: #2e7d54;
+      --greenbg: #e7f3ec;
+      --graybg: #efeee9;
+      --sans: -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Noto Sans JP", "Yu Gothic", Meiryo, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box
+    }
+
+    body {
+      margin: 0;
+      font-family: var(--sans);
+      color: var(--ink);
+      background: var(--bg)
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding: 11px 18px;
+      background: #fff;
+      border-bottom: 1px solid var(--line)
+    }
+
+    .brand {
+      font-weight: 700;
+      font-size: 15px;
+      display: flex;
+      align-items: center;
+      gap: 9px
+    }
+
+    .brand .tag {
+      font-size: 11px;
+      color: #fff;
+      background: var(--accent);
+      padding: 3px 9px;
+      border-radius: 4px;
+      font-weight: 600;
+      letter-spacing: .04em
+    }
+
+    .brand .sub {
+      color: var(--muted);
+      font-weight: 500;
+      font-size: 13px
+    }
+
+    .actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap
+    }
+
+    .btn {
+      font-size: 13px;
+      padding: 8px 13px;
+      border-radius: 7px;
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--ink)
+    }
+
+    .btn:hover {
+      background: #f1efe9
+    }
+
+    .btn.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+      font-weight: 600
+    }
+
+    .btn.primary:hover {
+      background: #641818
+    }
+
+    .btn.ghost {
+      background: transparent
+    }
+
+    /* ============ LIST VIEW ============ */
+    .page {
+      max-width: 1000px;
+      margin: 0 auto;
+      padding: 22px 18px 80px
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 18px
+    }
+
+    .stat {
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 14px 16px
+    }
+
+    .stat .n {
+      font-size: 26px;
+      font-weight: 700
+    }
+
+    .stat .l {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 2px
+    }
+
+    .toolbar {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-bottom: 14px
+    }
+
+    .toolbar input[type=text],
+    .toolbar select {
+      font-family: inherit;
+      font-size: 13px;
+      padding: 9px 11px;
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      background: #fff;
+      color: var(--ink)
+    }
+
+    .toolbar input[type=text] {
+      flex: 1;
+      min-width: 180px
+    }
+
+    .toolbar input:focus,
+    .toolbar select:focus {
+      outline: none;
+      border-color: var(--accent)
+    }
+
+    .tablewrap {
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      overflow: hidden
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse
+    }
+
+    thead th {
+      font-size: 12px;
+      color: var(--muted);
+      text-align: left;
+      font-weight: 600;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--line);
+      background: #faf9f6
+    }
+
+    tbody td {
+      padding: 13px 14px;
+      border-bottom: 1px solid #f0eee9;
+      vertical-align: middle;
+      font-size: 14px
+    }
+
+    tbody tr:last-child td {
+      border-bottom: 0
+    }
+
+    tbody tr:hover {
+      background: #faf9f6
+    }
+
+    .titcell {
+      display: flex;
+      gap: 12px;
+      align-items: center
+    }
+
+    .thumb {
+      width: 52px;
+      height: 40px;
+      border-radius: 5px;
+      object-fit: cover;
+      background: var(--graybg);
+      flex: 0 0 auto;
+      border: 1px solid var(--line)
+    }
+
+    .thumb.ph {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #b9b7af;
+      font-size: 16px
+    }
+
+    .titmeta .t {
+      font-weight: 600;
+      line-height: 1.4
+    }
+
+    .titmeta .c {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 3px;
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      flex-wrap: wrap
+    }
+
+    .catpill {
+      background: var(--graybg);
+      color: #5a5a5a;
+      font-weight: 700;
+      letter-spacing: .05em;
+      padding: 2px 7px;
+      border-radius: 4px;
+      font-size: 10px
+    }
+
+    .issue {
+      color: #a08;
+      color: var(--accent);
+      font-weight: 600
+    }
+
+    .badge {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 20px;
+      white-space: nowrap
+    }
+
+    .badge.pub {
+      background: var(--greenbg);
+      color: var(--green)
+    }
+
+    .badge.draft {
+      background: var(--graybg);
+      color: #7a7a7a
+    }
+
+    .ops {
+      display: flex;
+      gap: 5px;
+      flex-wrap: wrap
+    }
+
+    .op {
+      font-size: 12px;
+      padding: 5px 9px;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: #fff;
+      color: var(--muted)
+    }
+
+    .op:hover {
+      background: #f1efe9;
+      color: var(--ink)
+    }
+
+    .op.edit:hover {
+      background: #f7ecec;
+      color: var(--accent);
+      border-color: #e2c9c9
+    }
+
+    .op.del:hover {
+      background: #fbeaea;
+      color: var(--accent);
+      border-color: #e9c6c6
+    }
+
+    .empty {
+      text-align: center;
+      padding: 60px 20px;
+      color: #a09e95
+    }
+
+    .empty .big {
+      font-size: 15px;
+      margin-bottom: 14px
+    }
+
+    .colhide {}
+
+    @media(max-width:760px) {
+      .stats {
+        grid-template-columns: 1fr 1fr 1fr
+      }
+
+      .hide-sm {
+        display: none
+      }
+
+      .titcell .thumb {
+        display: none
+      }
+    }
+
+    /* ============ EDITOR VIEW ============ */
+    .viewtabs {
+      display: none;
+      border-bottom: 1px solid var(--line);
+      background: #fff
+    }
+
+    .viewtabs button {
+      flex: 1;
+      padding: 11px;
+      border: 0;
+      background: transparent;
+      font-size: 14px;
+      color: var(--muted);
+      border-bottom: 2px solid transparent
+    }
+
+    .viewtabs button.on {
+      color: var(--accent);
+      border-bottom-color: var(--accent);
+      font-weight: 600
+    }
+
+    .wrap {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr)
+    }
+
+    .pane {
+      height: calc(100vh - 53px);
+      overflow: auto
+    }
+
+    .editor {
+      padding: 18px 16px 80px;
+      background: var(--bg);
+      border-right: 1px solid var(--line)
+    }
+
+    .previewpane {
+      padding: 24px 16px 80px;
+      background: #eceae5
+    }
+
+    .group {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 14px;
+      margin-bottom: 14px
+    }
+
+    .group>h3 {
+      margin: 0 0 10px;
+      font-size: 13px;
+      color: var(--muted);
+      font-weight: 600
+    }
+
+    .field {
+      margin-bottom: 10px
+    }
+
+    .field:last-child {
+      margin-bottom: 0
+    }
+
+    .field label {
+      display: block;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 4px
+    }
+
+    .field input[type=text],
+    .field input[type=date],
+    .field textarea,
+    .field select {
+      width: 100%;
+      font-family: inherit;
+      font-size: 14px;
+      padding: 9px 10px;
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      background: #fff;
+      color: var(--ink);
+      resize: none;
+      line-height: 1.6
+    }
+
+    .field input:focus,
+    .field textarea:focus,
+    .field select:focus {
+      outline: none;
+      border-color: var(--accent)
+    }
+
+    .row2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px
+    }
+
+    .row3 {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 10px
+    }
+
+    .hint {
+      font-size: 11px;
+      color: #9a988f;
+      margin-top: 4px
+    }
+
+    .blocks-title {
+      margin: 18px 2px 10px;
+      font-size: 13px;
+      color: var(--muted);
+      font-weight: 600
+    }
+
+    .block {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 12px
+    }
+
+    .block .bhead {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px
+    }
+
+    .block .btype {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--accent);
+      background: #f7ecec;
+      padding: 3px 8px;
+      border-radius: 5px
+    }
+
+    .bctrl {
+      display: flex;
+      gap: 4px
+    }
+
+    .ic {
+      width: 30px;
+      height: 28px;
+      border: 1px solid var(--line);
+      background: #fff;
+      border-radius: 6px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--muted);
+      font-size: 13px
+    }
+
+    .ic:hover {
+      background: #f1efe9;
+      color: var(--ink)
+    }
+
+    .ic.del:hover {
+      background: #fbeaea;
+      color: var(--accent);
+      border-color: #e9c6c6
+    }
+
+    .addbar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      background: #fff;
+      border: 1px dashed #cfcdc6;
+      border-radius: 10px;
+      padding: 10px
+    }
+
+    .addbar button {
+      font-size: 13px;
+      padding: 8px 12px;
+      border-radius: 7px;
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--ink)
+    }
+
+    .addbar button:hover {
+      background: #f7ecec;
+      border-color: #e2c9c9;
+      color: var(--accent)
+    }
+
+    .imgpick {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 8px
+    }
+
+    .imgpick img {
+      width: 64px;
+      height: 48px;
+      border-radius: 6px;
+      background: #efeee9;
+      border: 1px solid var(--line);
+      object-fit: cover
+    }
+
+    .imgpick .filebtn {
+      font-size: 13px;
+      padding: 8px 11px;
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      background: #fff
+    }
+
+    .imgpick .filebtn:hover {
+      background: #f1efe9
+    }
+
+    /* ===== ARTICLE (preview + export) ===== */
+    .article {
+      max-width: 680px;
+      margin: 0 auto;
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      padding: 40px 38px 30px;
+      line-height: 1.9
+    }
+
+    .article .crumb {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      color: #8a8a8a;
+      margin-bottom: 14px
+    }
+
+    .article .crumb .cat {
+      background: #efeee9;
+      color: #5a5a5a;
+      font-weight: 700;
+      letter-spacing: .06em;
+      padding: 3px 9px;
+      border-radius: 5px;
+      font-size: 11px
+    }
+
+    .article h1.title {
+      font-size: 27px;
+      line-height: 1.45;
+      font-weight: 700;
+      margin: 0 0 14px;
+      color: #1a1a1a
+    }
+
+    .article .byline {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      font-size: 13px;
+      color: #8a8a8a;
+      align-items: center
+    }
+
+    .article .byline .bi {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px
+    }
+
+    .article .byline svg {
+      width: 14px;
+      height: 14px;
+      stroke: #9a9a9a;
+      fill: none;
+      stroke-width: 1.7
+    }
+
+    .article hr.head {
+      border: 0;
+      border-top: 1px solid var(--line);
+      margin: 16px 0 22px
+    }
+
+    .article p {
+      font-size: 15.5px;
+      color: #2b2b2b;
+      margin: 0 0 20px;
+      line-height: 1.95
+    }
+
+    .article h2.sec {
+      font-size: 19px;
+      font-weight: 700;
+      color: #1a1a1a;
+      margin: 30px 0 14px;
+      padding-left: 12px;
+      border-left: 4px solid var(--accent);
+      line-height: 1.5
+    }
+
+    .article figure {
+      margin: 8px 0 22px
+    }
+
+    .article figure img {
+      width: 100%;
+      height: auto;
+      display: block;
+      border-radius: 2px
+    }
+
+    .article figcaption {
+      text-align: center;
+      font-size: 13px;
+      color: #8a8a8a;
+      margin-top: 8px
+    }
+
+    .article hr.div {
+      border: 0;
+      border-top: 1px solid var(--line);
+      margin: 24px 0
+    }
+
+    .article .sign {
+      text-align: right;
+      font-size: 15px;
+      color: #2b2b2b;
+      margin: 6px 0 0
+    }
+
+    .article .foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 28px;
+      padding-top: 16px;
+      border-top: 1px solid var(--line);
+      font-size: 13px;
+      color: #8a8a8a;
+      flex-wrap: wrap;
+      gap: 10px
+    }
+
+    .article .tags {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap
+    }
+
+    .article .tags a {
+      color: #7a7a7a;
+      text-decoration: none
+    }
+
+    .article .share {
+      display: flex;
+      align-items: center;
+      gap: 12px
+    }
+
+    .article .share svg {
+      width: 16px;
+      height: 16px;
+      stroke: #8a8a8a;
+      fill: none;
+      stroke-width: 1.7
+    }
+
+    .hint-c {
+      max-width: 680px;
+      margin: 0 auto 14px;
+      text-align: center;
+      font-size: 12px;
+      color: #9a988f
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 24px;
+      transform: translateX(-50%);
+      background: #1f1f1f;
+      color: #fff;
+      font-size: 13px;
+      padding: 10px 16px;
+      border-radius: 8px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .2s;
+      z-index: 50
+    }
+
+    .toast.show {
+      opacity: 1
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- =================== LIST VIEW =================== -->
+  <div id="view-list">
+    <div class="topbar">
+      <div class="brand"><span class="tag">中央大学新聞</span> 記事管理 <span class="sub">／ 編集部ダッシュボード</span></div>
+      <div class="actions">
+        <button class="btn ghost" onclick="seedSamples()">サンプル記事を入れる</button>
+        <button class="btn primary" onclick="newArticle()">＋ 新規記事を作成</button>
+      </div>
+    </div>
+    <div class="page">
+      <div class="stats">
+        <div class="stat">
+          <div class="n" id="st-total">0</div>
+          <div class="l">記事</div>
+        </div>
+        <div class="stat">
+          <div class="n" id="st-pub">0</div>
+          <div class="l">公開中</div>
+        </div>
+        <div class="stat">
+          <div class="n" id="st-draft">0</div>
+          <div class="l">下書き</div>
+        </div>
+      </div>
+      <div class="toolbar">
+        <input type="text" id="q" placeholder="タイトルで検索…" oninput="renderList()">
+        <select id="fcat" onchange="renderList()">
+          <option value="">すべてのカテゴリ</option>
+        </select>
+        <select id="fstatus" onchange="renderList()">
+          <option value="">すべての状態</option>
+          <option value="published">公開中</option>
+          <option value="draft">下書き</option>
+        </select>
+        <select id="fsort" onchange="renderList()">
+          <option value="new">新しい順</option>
+          <option value="old">古い順</option>
+          <option value="title">タイトル順</option>
+        </select>
+      </div>
+      <div class="tablewrap">
+        <table>
+          <thead>
+            <tr>
+              <th>記事</th>
+              <th class="hide-sm">執筆者</th>
+              <th class="hide-sm">掲載号</th>
+              <th>公開日</th>
+              <th>状態</th>
+              <th>操作</th>
+            </tr>
+          </thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- =================== EDITOR VIEW =================== -->
+  <div id="view-edit" style="display:none">
+    <div class="topbar">
+      <div class="brand"><span class="tag">中央大学新聞</span> 記事エディタ</div>
+      <div class="actions">
+        <button class="btn ghost" onclick="backToList(true)">← 保存せず一覧へ</button>
+        <button class="btn" onclick="copyMarkdown()">Markdownでコピー</button>
+        <button class="btn" onclick="exportHTML()">HTMLで書き出し</button>
+        <button class="btn primary" onclick="saveCurrent()">保存して一覧へ</button>
+      </div>
+    </div>
+    <div class="viewtabs">
+      <button id="tab-edit" class="on" onclick="setSubView('edit')">編集</button>
+      <button id="tab-prev" onclick="setSubView('preview')">プレビュー</button>
+    </div>
+    <div class="wrap" id="wrap" data-view="edit">
+      <div class="pane editor">
+        <div class="group">
+          <h3>記事の基本情報</h3>
+          <div class="row3">
+            <div class="field"><label>カテゴリ（大）</label><input type="text" id="f-category" placeholder="CAMPUS"></div>
+            <div class="field"><label>カテゴリ（小）</label><input type="text" id="f-subcategory" placeholder="サークル探訪"></div>
+            <div class="field"><label>掲載号（任意）</label><input type="text" id="f-issue" placeholder="1291号"></div>
+          </div>
+          <div class="field"><label>タイトル</label><input type="text" id="f-title" placeholder="3月24日 サークル棟祭 リポート後編"></div>
+          <div class="row3">
+            <div class="field"><label>執筆者ID</label><input type="text" id="f-author" placeholder="cupress19281"></div>
+            <div class="field"><label>公開日</label><input type="date" id="f-date"></div>
+            <div class="field"><label>状態</label>
+              <select id="f-status">
+                <option value="draft">下書き</option>
+                <option value="published">公開</option>
+              </select>
+            </div>
+          </div>
+          <div class="row2">
+            <div class="field"><label>署名（記事末尾・任意）</label><input type="text" id="f-signature" placeholder="川上"></div>
+            <div class="field"><label>タグ（スペース区切り）</label><input type="text" id="f-tags" placeholder="サークル棟祭 イベント"></div>
+          </div>
+          <div class="hint">読了時間は本文の文字数から自動計算されます。</div>
+        </div>
+        <div class="blocks-title">本文の中身（上から順に表示されます）</div>
+        <div id="blocks"></div>
+        <div class="addbar">
+          <button onclick="addBlock('paragraph')">＋ 本文</button>
+          <button onclick="addBlock('heading')">＋ 見出し</button>
+          <button onclick="addBlock('image')">＋ 写真</button>
+          <button onclick="addBlock('divider')">＋ 区切り線</button>
+        </div>
+      </div>
+      <div class="pane previewpane">
+        <div class="hint-c">↓ 完成する記事の見た目（公開ページと同じ）</div>
+        <article class="article" id="preview"></article>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const IC = {
+      user: '<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>',
+      cal: '<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/></svg>',
+      clock: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+      share: '<svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M8 11l8-5M8 13l8 5"/></svg>',
+      bookmark: '<svg viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z"/></svg>'
+    };
+    const KEY = 'cupress_articles';
+    let articles = [];
+    let current = null;
+    let uid = 1;
+
+    /* ---------- storage ---------- */
+    function load() { try { articles = JSON.parse(localStorage.getItem(KEY)) || []; } catch (e) { articles = []; } }
+    function save() {
+      try { localStorage.setItem(KEY, JSON.stringify(articles)); }
+      catch (e) { toast('保存容量が一杯です。画像の多い古い記事を整理してください'); }
+    }
+
+    /* ---------- helpers ---------- */
+    function esc(s) { return (s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+    function attr(s) { return esc(s).replace(/"/g, '&quot;'); }
+    function nl2br(s) { return esc(s).replace(/\n/g, '<br>'); }
+    function fmtDate(d) { if (!d) return ''; const p = d.split('-'); if (p.length !== 3) return d; return parseInt(p[1]) + '月' + parseInt(p[2]) + '日'; }
+    function readTime(a) { let c = (a.title || '').length; (a.blocks || []).forEach(b => { if (b.type === 'paragraph' || b.type === 'heading') c += (b.text || '').length; }); return Math.max(1, Math.ceil(c / 500)); }
+    function firstImage(a) { const b = (a.blocks || []).find(x => x.type === 'image' && x.src); return b ? b.src : null; }
+    function toast(m) { const t = document.getElementById('toast'); t.textContent = m; t.classList.add('show'); setTimeout(() => t.classList.remove('show'), 1900); }
+    function uniqueId() { return 'a' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+
+    /* ============ LIST VIEW ============ */
+    function showList() { document.getElementById('view-list').style.display = 'block'; document.getElementById('view-edit').style.display = 'none'; window.scrollTo(0, 0); }
+    function showEdit() { document.getElementById('view-list').style.display = 'none'; document.getElementById('view-edit').style.display = 'block'; window.scrollTo(0, 0); }
+
+    function renderList() {
+      // stats
+      document.getElementById('st-total').textContent = articles.length;
+      document.getElementById('st-pub').textContent = articles.filter(a => a.status === 'published').length;
+      document.getElementById('st-draft').textContent = articles.filter(a => a.status !== 'published').length;
+      // category filter options
+      const cats = [...new Set(articles.map(a => a.category).filter(Boolean))];
+      const fcat = document.getElementById('fcat'); const cur = fcat.value;
+      fcat.innerHTML = '<option value="">すべてのカテゴリ</option>' + cats.map(c => '<option value="' + attr(c) + '">' + esc(c) + '</option>').join('');
+      fcat.value = cur;
+      // filter
+      const q = document.getElementById('q').value.trim();
+      const fc = fcat.value, fs = document.getElementById('fstatus').value, sort = document.getElementById('fsort').value;
+      let list = articles.filter(a =>
+        (!q || (a.title || '').includes(q)) && (!fc || a.category === fc) && (!fs || (a.status || 'draft') === fs)
+      );
+      list.sort((x, y) => {
+        if (sort === 'title') return (x.title || '').localeCompare(y.title || '', 'ja');
+        const dx = x.date || '', dy = y.date || '';
+        return sort === 'old' ? dx.localeCompare(dy) : dy.localeCompare(dx);
+      });
+      const rows = document.getElementById('rows');
+      if (list.length === 0) {
+        rows.innerHTML = '<tr><td colspan="6"><div class="empty"><div class="big">' +
+          (articles.length === 0 ? 'まだ記事がありません。' : '条件に合う記事がありません。') + '</div>' +
+          (articles.length === 0 ? '<button class="btn primary" onclick="newArticle()">＋ 最初の記事を作成</button>' : '') +
+          '</div></td></tr>';
+        return;
+      }
+      rows.innerHTML = list.map(a => {
+        const img = firstImage(a);
+        const thumb = img ? '<img class="thumb" src="' + img + '">' : '<div class="thumb ph">◰</div>';
+        const pub = a.status === 'published';
+        return '<tr>' +
+          '<td><div class="titcell">' + thumb + '<div class="titmeta"><div class="t">' + (esc(a.title) || '（無題）') + '</div>' +
+          '<div class="c">' + (a.category ? '<span class="catpill">' + esc(a.category) + '</span>' : '') + (a.subcategory ? '<span>' + esc(a.subcategory) + '</span>' : '') + '</div></div></div></td>' +
+          '<td class="hide-sm">' + esc(a.author || '—') + '</td>' +
+          '<td class="hide-sm">' + (a.issue ? '<span class="issue">' + esc(a.issue) + '</span>' : '—') + '</td>' +
+          '<td>' + (a.date ? fmtDate(a.date) : '—') + '</td>' +
+          '<td><span class="badge ' + (pub ? 'pub' : 'draft') + '">' + (pub ? '公開中' : '下書き') + '</span></td>' +
+          '<td><div class="ops">' +
+          '<button class="op edit" onclick="editArticle(\'' + a.id + '\')">編集</button>' +
+          '<button class="op" onclick="viewArticle(\'' + a.id + '\')">表示</button>' +
+          '<button class="op" onclick="toggleStatus(\'' + a.id + '\')">' + (pub ? '下書きに' : '公開する') + '</button>' +
+          '<button class="op" onclick="duplicateArticle(\'' + a.id + '\')">複製</button>' +
+          '<button class="op del" onclick="deleteArticle(\'' + a.id + '\')">削除</button>' +
+          '</div></td>' +
+          '</tr>';
+      }).join('');
+    }
+
+    function toggleStatus(id) { const a = articles.find(x => x.id === id); if (!a) return; a.status = a.status === 'published' ? 'draft' : 'published'; a.updatedAt = Date.now(); save(); renderList(); toast(a.status === 'published' ? '公開しました' : '下書きに戻しました'); }
+    function deleteArticle(id) { const a = articles.find(x => x.id === id); if (!a) return; if (!confirm('「' + (a.title || '無題') + '」を削除しますか？')) return; articles = articles.filter(x => x.id !== id); save(); renderList(); toast('削除しました'); }
+    function duplicateArticle(id) { const a = articles.find(x => x.id === id); if (!a) return; const c = JSON.parse(JSON.stringify(a)); c.id = uniqueId(); c.title = (a.title || '無題') + '（コピー）'; c.status = 'draft'; c.updatedAt = Date.now(); articles.unshift(c); save(); renderList(); toast('複製しました'); }
+    function viewArticle(id) { const a = articles.find(x => x.id === id); if (!a) return; const w = window.open('', '_blank'); w.document.write(buildDoc(a)); w.document.close(); }
+
+    /* ============ EDITOR ============ */
+    function blankArticle() { return { id: uniqueId(), status: 'draft', category: '', subcategory: '', issue: '', title: '', author: '', date: new Date().toISOString().slice(0, 10), signature: '', tags: [], blocks: [{ type: 'paragraph', id: uid++, text: '' }], updatedAt: Date.now() }; }
+    function newArticle() { current = blankArticle(); fillInputs(); renderBlocks(); renderPreview(); setSubView('edit'); showEdit(); }
+    function editArticle(id) { const a = articles.find(x => x.id === id); if (!a) return; current = JSON.parse(JSON.stringify(a)); fillInputs(); renderBlocks(); renderPreview(); setSubView('edit'); showEdit(); }
+    function backToList(warn) { if (warn && !confirm('保存していない変更は失われます。一覧へ戻りますか？')) return; showList(); renderList(); }
+    function saveCurrent() {
+      if (!current) return;
+      current.updatedAt = Date.now();
+      const i = articles.findIndex(x => x.id === current.id);
+      if (i >= 0) articles[i] = current; else articles.unshift(current);
+      save(); showList(); renderList();
+      toast(current.status === 'published' ? '保存しました（公開中）' : '保存しました（下書き）');
+    }
+
+    function fillInputs() {
+      document.getElementById('f-category').value = current.category || '';
+      document.getElementById('f-subcategory').value = current.subcategory || '';
+      document.getElementById('f-issue').value = current.issue || '';
+      document.getElementById('f-title').value = current.title || '';
+      document.getElementById('f-author').value = current.author || '';
+      document.getElementById('f-date').value = current.date || '';
+      document.getElementById('f-status').value = current.status || 'draft';
+      document.getElementById('f-signature').value = current.signature || '';
+      document.getElementById('f-tags').value = (current.tags || []).join(' ');
+    }
+    function bindInputs() {
+      const map = { 'f-category': 'category', 'f-subcategory': 'subcategory', 'f-issue': 'issue', 'f-title': 'title', 'f-author': 'author', 'f-date': 'date', 'f-signature': 'signature', 'f-status': 'status' };
+      Object.keys(map).forEach(id => { const el = document.getElementById(id); const ev = el.tagName === 'SELECT' ? 'onchange' : 'oninput'; el[ev] = e => { current[map[id]] = e.target.value; renderPreview(); }; });
+      document.getElementById('f-tags').oninput = e => { current.tags = e.target.value.split(/[\s,、　]+/).filter(Boolean); renderPreview(); };
+    }
+
+    const LABEL = { paragraph: '本文', heading: '見出し', image: '写真', divider: '区切り線' };
+    function renderBlocks() {
+      const wrap = document.getElementById('blocks'); wrap.innerHTML = '';
+      current.blocks.forEach((b, i) => {
+        const el = document.createElement('div'); el.className = 'block';
+        let body = '';
+        if (b.type === 'paragraph') body = '<textarea rows="3" placeholder="本文を入力…">' + esc(b.text || '') + '</textarea>';
+        else if (b.type === 'heading') body = '<input type="text" placeholder="見出し（例：鼓央）" value="' + attr(b.text || '') + '">';
+        else if (b.type === 'image') body = '<div class="imgpick"><img src="' + (b.src || 'data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%2264%22 height=%2248%22></svg>') + '"><button class="filebtn" type="button">画像を選ぶ</button></div><input type="text" placeholder="写真のキャプション（任意）" value="' + attr(b.caption || '') + '">';
+        else if (b.type === 'divider') body = '<div style="text-align:center;color:#bbb;font-size:13px;padding:4px 0">──────  区切り線  ──────</div>';
+        el.innerHTML = '<div class="bhead"><span class="btype">' + LABEL[b.type] + '</span><span class="bctrl">' +
+          '<button class="ic" type="button" data-a="up">↑</button><button class="ic" type="button" data-a="down">↓</button><button class="ic del" type="button" data-a="del">✕</button></span></div>' + body;
+        el.querySelector('[data-a=up]').onclick = () => move(i, -1);
+        el.querySelector('[data-a=down]').onclick = () => move(i, 1);
+        el.querySelector('[data-a=del]').onclick = () => { current.blocks.splice(i, 1); renderBlocks(); renderPreview(); };
+        if (b.type === 'paragraph') el.querySelector('textarea').oninput = e => { b.text = e.target.value; renderPreview(); };
+        else if (b.type === 'heading') el.querySelector('input').oninput = e => { b.text = e.target.value; renderPreview(); };
+        else if (b.type === 'image') { el.querySelector('.filebtn').onclick = () => pickImage(b, el); el.querySelector('input').oninput = e => { b.caption = e.target.value; renderPreview(); }; }
+        wrap.appendChild(el);
+      });
+    }
+    function move(i, d) { const j = i + d; if (j < 0 || j >= current.blocks.length) return;[current.blocks[i], current.blocks[j]] = [current.blocks[j], current.blocks[i]]; renderBlocks(); renderPreview(); }
+    function addBlock(type) { const b = { type, id: uid++ }; if (type === 'paragraph' || type === 'heading') b.text = ''; if (type === 'image') { b.src = ''; b.caption = ''; } current.blocks.push(b); renderBlocks(); renderPreview(); const w = document.getElementById('blocks'); w.lastChild && w.lastChild.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+    function pickImage(b, el) { const inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/*'; inp.onchange = () => { const f = inp.files[0]; if (!f) return; const r = new FileReader(); r.onload = () => { b.src = r.result; el.querySelector('img').src = r.result; renderPreview(); }; r.readAsDataURL(f); }; inp.click(); }
+
+    /* ---------- article HTML ---------- */
+    function articleInner(a) {
+      let h = '';
+      if (a.category || a.subcategory) { h += '<div class="crumb">'; if (a.category) h += '<span class="cat">' + esc(a.category) + '</span>'; if (a.category && a.subcategory) h += '<span>・</span>'; if (a.subcategory) h += '<span>' + esc(a.subcategory) + '</span>'; h += '</div>'; }
+      h += '<h1 class="title">' + (esc(a.title) || '（タイトル未入力）') + '</h1>';
+      h += '<div class="byline">';
+      if (a.author) h += '<span class="bi">' + IC.user + esc(a.author) + '</span>';
+      if (a.date) h += '<span class="bi">' + IC.cal + fmtDate(a.date) + '</span>';
+      h += '<span class="bi">' + IC.clock + '読了時間: ' + readTime(a) + '分</span></div><hr class="head">';
+      (a.blocks || []).forEach(b => {
+        if (b.type === 'paragraph') h += '<p>' + (nl2br(b.text) || '<span style="color:#bbb">本文…</span>') + '</p>';
+        else if (b.type === 'heading') h += '<h2 class="sec">' + (esc(b.text) || '見出し') + '</h2>';
+        else if (b.type === 'image') { if (b.src) h += '<figure><img src="' + b.src + '" alt="">' + (b.caption ? '<figcaption>' + esc(b.caption) + '</figcaption>' : '') + '</figure>'; else h += '<figure><div style="background:#efeee9;border:1px dashed #ccc;border-radius:4px;height:140px;display:flex;align-items:center;justify-content:center;color:#aaa;font-size:13px">写真を選択してください</div></figure>'; }
+        else if (b.type === 'divider') h += '<hr class="div">';
+      });
+      if (a.signature) h += '<p class="sign">（' + esc(a.signature) + '）</p>';
+      h += '<div class="foot"><div class="tags">' + (a.tags || []).map(t => t ? '<a href="#">#' + esc(t) + '</a>' : '').join('') + '</div><div class="share">Share: ' + IC.share + IC.bookmark + '</div></div>';
+      return h;
+    }
+    function renderPreview() { document.getElementById('preview').innerHTML = articleInner(current); }
+
+    function buildDoc(a) {
+      const css = document.querySelector('style').textContent;
+      const acss = css.substring(css.indexOf('/* ===== ARTICLE'));
+      return '<!DOCTYPE html><html lang="ja"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>' + esc(a.title || '記事') + '</title><style>:root{--accent:#7a1f1f;--line:#e3e1db}body{margin:0;background:#eceae5;font-family:-apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN","Hiragino Sans","Noto Sans JP","Yu Gothic",Meiryo,sans-serif;padding:30px 14px}' + acss + '</style></head><body><article class="article">' + articleInner(a) + '</article></body></html>';
+    }
+    function exportHTML() { const html = buildDoc(current); const blob = new Blob([html], { type: 'text/html' }); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = (current.title || 'article').replace(/[\\/:*?"<>|]/g, '_') + '.html'; a.click(); toast('HTMLを書き出しました'); }
+    function toMarkdown(a) { let m = ''; const meta = []; if (a.category) meta.push(a.category); if (a.subcategory) meta.push(a.subcategory); if (a.issue) meta.push(a.issue); if (meta.length) m += '> ' + meta.join(' / ') + '\n\n'; m += '# ' + (a.title || '') + '\n\n'; (a.blocks || []).forEach(b => { if (b.type === 'paragraph') m += (b.text || '') + '\n\n'; else if (b.type === 'heading') m += '## ' + (b.text || '') + '\n\n'; else if (b.type === 'image') m += '![](画像)' + (b.caption ? '\n*' + b.caption + '*' : '') + '\n\n'; else if (b.type === 'divider') m += '---\n\n'; }); if (a.signature) m += '（' + a.signature + '）\n\n'; if ((a.tags || []).length) m += a.tags.map(t => '#' + t).join(' ') + '\n'; return m; }
+    function copyMarkdown() { const md = toMarkdown(current); navigator.clipboard.writeText(md).then(() => toast('Markdownをコピーしました')).catch(() => prompt('コピーしてください:', md)); }
+
+    function setSubView(v) { document.getElementById('wrap').dataset.view = v; document.getElementById('tab-edit').classList.toggle('on', v === 'edit'); document.getElementById('tab-prev').classList.toggle('on', v === 'preview'); }
+
+    /* ---------- samples ---------- */
+    function seedSamples() {
+      if (articles.length && !confirm('サンプル記事を追加します。よろしいですか？')) return;
+      const mk = (o) => Object.assign({ id: uniqueId(), status: 'published', category: 'CAMPUS', subcategory: '', issue: '', author: 'cupress19281', signature: '', tags: [], blocks: [], updatedAt: Date.now() }, o);
+      articles.unshift(
+        mk({
+          title: '3月24日 サークル棟祭 リポート後編', subcategory: 'サークル探訪', issue: '1291号', date: '2026-05-29', tags: ['サークル棟祭', 'イベント'],
+          blocks: [{ type: 'paragraph', id: uid++, text: '3月24日、サークル棟にて各サークルが仲を深める「サークル棟祭」というお祭りが執り行われた。本記事では紙面で伝えられなかった当日の様子を2回にわたってレポートする。' },
+          { type: 'heading', id: uid++, text: '鼓央' },
+          { type: 'paragraph', id: uid++, text: '和太鼓サークル「鼓央」による太鼓パフォーマンス。動きもピタリと揃い、威勢のよい声でキレがあり格好良かった。' }]
+        }),
+        mk({
+          title: '3月24日 サークル棟祭 リポート前編', subcategory: 'サークル探訪', issue: '1291号', date: '2026-05-19', tags: ['サークル棟祭', 'イベント'],
+          blocks: [{ type: 'paragraph', id: uid++, text: 'サークル棟祭の前編。出展した各サークルの様子をお届けする。' }]
+        }),
+        mk({
+          title: '中央大学 学生図鑑 ——多方面で活躍する中大生に迫る', subcategory: '特集', issue: '1290号', date: '2026-04-20', status: 'published', tags: ['学生図鑑'],
+          blocks: [{ type: 'paragraph', id: uid++, text: '多方面で活躍する中大生を取材する連載企画。' }]
+        }),
+        mk({
+          title: '【速報】6月3日 全学部で終日休講', subcategory: 'ニュース', date: '2026-06-02', status: 'draft', tags: ['速報'],
+          blocks: [{ type: 'paragraph', id: uid++, text: '大学は安全確保を理由に、6月3日の全学部終日休講を決定した。' }]
+        })
+      );
+      save(); renderList(); toast('サンプル記事を追加しました');
+    }
+
+    /* ---------- init ---------- */
+    bindInputs();
+    load();
+    renderList();
+    showList();
+  </script>
+</body>
+
+</html>
